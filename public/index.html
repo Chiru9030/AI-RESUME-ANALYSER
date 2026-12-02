@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Resume Analyzer V1 — Enterprise ATS Workspace</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div>
+        <h1>AI Resume Analyzer <span class="badge">V1.0</span></h1>
+        <p class="subtitle">Server-side PDF/Text extraction, ATS scoring, Gemini feedback &amp; encrypted session history</p>
+      </div>
+      <div id="userStatus" class="user-status" hidden>
+        <span id="userEmailLabel"></span>
+        <button id="logoutBtn" type="button" class="btn-secondary">Sign Out</button>
+      </div>
+    </header>
+
+    <section id="authCard" class="card auth-card">
+      <div class="auth-tabs">
+        <button id="tabLogin" type="button" class="tab-btn active">Sign In</button>
+        <button id="tabRegister" type="button" class="tab-btn">Create Account</button>
+      </div>
+      <form id="authForm" class="stack">
+        <div id="fullNameGroup" hidden>
+          <label for="fullNameInput">Full Name</label>
+          <input id="fullNameInput" type="text" placeholder="Ada Lovelace" autocomplete="name" />
+        </div>
+        <div>
+          <label for="emailInput">Email Address</label>
+          <input id="emailInput" type="email" required placeholder="engineer@example.com" autocomplete="email" />
+        </div>
+        <div>
+          <label for="passwordInput">Password (min 8 chars)</label>
+          <input id="passwordInput" type="password" required minlength="8" autocomplete="current-password" />
+        </div>
+        <button id="authSubmitBtn" type="submit" class="btn-primary">Sign In</button>
+        <p id="authError" class="error-banner" hidden></p>
+      </form>
+    </section>
+
+    <section id="workspaceCard" class="workspace-grid" hidden>
+      <div class="card">
+        <h2>Analyze Resume</h2>
+        <div class="stack">
+          <div class="upload-area" id="uploadArea">
+            <p class="upload-title">Upload Resume File (.pdf, .txt, .md)</p>
+            <p class="upload-hint">Parsed securely server-side (max 10 MB) or paste text below</p>
+            <input id="fileInput" type="file" accept=".pdf,.txt,.md" />
+          </div>
+          <p id="fileSelectedLabel" class="info-banner" hidden></p>
+
+          <div>
+            <label for="resumeTextInput">Or Paste Resume Content</label>
+            <textarea id="resumeTextInput" rows="6" placeholder="Paste resume text here when not uploading a PDF..."></textarea>
+          </div>
+
+          <div>
+            <label for="jobDescInput">Target Job Description (Optional)</label>
+            <textarea id="jobDescInput" rows="4" placeholder="Paste job description requirements for tailored skill gap scoring..."></textarea>
+          </div>
+
+          <button id="analyzeBtn" type="button" class="btn-primary">Run ATS &amp; AI Analysis</button>
+          <p id="analyzeError" class="error-banner" hidden></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Evaluation Report &amp; Saved History</h2>
+        <div id="reportContainer" class="report-container">
+          <p class="muted">Submit a resume or choose a previous evaluation to inspect ATS scores and skill gaps.</p>
+        </div>
+        <hr class="divider" />
+        <h3>Saved Analyses</h3>
+        <ul id="historyList" class="history-list"></ul>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: resume-analyser-config
+data:
+  NODE_ENV: "production"
+  PORT: "8080"
+  GEMINI_MODEL: "gemini-3.5-flash-lite"
+  RATE_LIMIT_MAX: "60"
+  RATE_LIMIT_WINDOW_SEC: "60"
+  SQLITE_PATH: "/app/data/resume-analyser.db"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-resume-analyser
+spec:
+  # Single-node SQLite default; increase replicas alongside managed PostgreSQL DATABASE_URL.
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ai-resume-analyser
+  template:
+    metadata:
+      labels:
+        app: ai-resume-analyser
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+      containers:
+        - name: api
+          image: ghcr.io/chiru9030/ai-resume-analyser:v1.0.0
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: resume-analyser-config
+            - secretRef:
+                name: resume-analyser-secrets
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "192Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: app-data
+              mountPath: /app/data
+            - name: tmp-dir
+              mountPath: /tmp
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      volumes:
+        - name: app-data
+          emptyDir: {}
+        - name: tmp-dir
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ai-resume-analyser-svc
+spec:
+  selector:
+    app: ai-resume-analyser
+  ports:
+    - port: 80
+      targetPort: 8080
+  type: ClusterIP

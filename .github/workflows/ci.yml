@@ -1,0 +1,39 @@
+name: AI Resume Analyzer CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  docker-and-k8s:
+    runs-on: ubuntu-latest
+    needs: [test-and-build]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t ai-resume-analyser:ci .
+      - run: |
+          python3 -m pip install --quiet pyyaml
+          python3 -c '
+          import yaml
+          with open("k8s/deployment.yaml", "r", encoding="utf-8") as fh:
+              docs = list(yaml.safe_load_all(fh))
+          assert len(docs) == 3 and all(d.get("kind") for d in docs)
+          with open("k8s/secret.example.yaml", "r", encoding="utf-8") as fh:
+              sec = yaml.safe_load(fh)
+          assert sec.get("kind") == "Secret"
+          '

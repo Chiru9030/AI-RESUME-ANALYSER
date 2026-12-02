@@ -1,11 +1,33 @@
 {
   "name": "ai-resume-analyser",
-  "version": "2.0.0",
-  "main": "server.js",
+  "version": "1.0.0",
+  "description": "Production V1 ATS Resume Analyzer with server-side PDF/text extraction, JWT authentication, SQLite/PostgreSQL persistence, deterministic NLP scoring, and Gemini AI enrichment",
   "type": "module",
+  "main": "dist/main.js",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "tsc",
+    "start": "node dist/main.js",
+    "dev": "tsx watch src/main.ts",
+    "test": "vitest run"
+  },
   "dependencies": {
-    "express": "^4.19.2",
-    "dotenv": "^16.0.3",
-    "cors": "^2.8.5"
-  }
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "pdfjs-dist": "^4.10.38",
+    "pg": "^8.13.1",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.13.4",
+    "@types/pg": "^8.11.11",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3",
+    "vitest": "^2.1.9"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "license": "MIT"
 }
